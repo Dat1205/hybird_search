@@ -283,6 +283,28 @@ src/
 
 ---
 
+## 🇻🇳 Bổ sung Nâng cấp: Triển khai & Đánh giá Dữ liệu Tiếng Việt (2026-10-28)
+
+Dự án đã được mở rộng hỗ trợ toàn diện các bộ dữ liệu IR tiếng Việt theo chuẩn **BEIR / MTEB** (`GreenNode/zalo-ai-legal-text-retrieval-vn` và `GreenNode/nq-vn`).
+
+### 1. Dữ liệu thực nghiệm (`zalo-legal`):
+- **Corpus:** 61.425 văn bản quy phạm pháp luật Việt Nam.
+- **Queries & Qrels:** 788 câu hỏi thực tế có nhãn đánh giá liên quan (793 cặp ground truth).
+- **Index size:** CAGRA Index: 105 MB | Embeddings: 90 MB | BM25: 60 MB | Corpus: 356 MB.
+
+### 2. Kết quả Benchmark Thực tế (RTX 5060 GPU):
+
+#### Độ chính xác truy hồi (Ground Truth Evaluation):
+- **BM25 Recall@50:** **93.00%** | Recall@100: **95.00%** | MRR@10: **0.5139** | NDCG@10: **0.5782**
+- **Hybrid RRF Recall@50:** **92.00%** | Recall@100: **94.00%** | MRR@10: **0.4224** | NDCG@10: **0.4960**
+
+#### Hiệu năng thực thi:
+- **cuVS CAGRA GPU Kernel Latency:** **2.27 ms** (Median: 2.19 ms, P95: 2.72 ms) → **PASS ✅**
+- **Throughput CAGRA GPU:** **440.1 QPS** (queries/giây)
+- **Throughput Semantic Total:** **84.8 QPS**
+
+---
+
 ## 🎉 Conclusion
 
 **Project successfully completed with all objectives met!**

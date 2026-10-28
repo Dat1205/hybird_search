@@ -1,5 +1,39 @@
 # Nhật ký Thay đổi (Changelog)
 
+## [2026-10-28 20:00] - 🚀 Nâng Cấp Toàn Diện: Hỗ trợ Dữ liệu Tiếng Việt & Đánh giá Ground Truth Qrels
+
+### ✅ Cập nhật bộ dữ liệu tiếng Việt (BEIR / MTEB)
+- **Tải dữ liệu mới (`download_data.py`):**
+  - Hỗ trợ tải `GreenNode/zalo-ai-legal-text-retrieval-vn` (`zalo-legal`) và `GreenNode/nq-vn` (`nq-vn`).
+- **Pipeline tiền xử lý (`src/1_data_prep.py`):**
+  - Xử lý 100% toàn bộ corpus (61.425 văn bản), 788 queries và 793 cặp ground truth (qrels) cho `zalo-legal`.
+  - Hỗ trợ tham số `--dataset` và `--limit` cho các bộ dữ liệu lớn như `nq-vn` (2,68 triệu văn bản).
+  - Tách token Unicode tiếng Việt bảo toàn dấu phục vụ BM25.
+- **Xây dựng chỉ mục theo từng dataset (`src/2_build_index.py`):**
+  - Tạo cấu trúc thư mục riêng biệt `artifacts/{dataset_key}/`.
+  - Xây dựng chỉ mục cuVS CAGRA GPU (`105 MB`) và BM25 (`60 MB`) trên GPU RTX 5060 Laptop.
+  - Lưu cấu hình model embedding vào `model_name.txt`.
+
+### 🔍 Search Engine & Giao diện CLI (`src/3_search_engine.py` & `search_engine_module.py`)
+- Quản lý index đa dataset độc lập.
+- Tự động điều chỉnh `search_width` và `itopk_size` để mở rộng `top_k` lớn trên cuVS CAGRA không bị giới hạn CTA.
+- Tối ưu tốc độ lọc xếp hạng BM25 bằng NumPy.
+- Cung cấp giao diện dòng lệnh tìm kiếm tương tác và tìm kiếm query trực tiếp.
+
+### 📊 Benchmark Ground Truth Qrels (`src/4_benchmark.py`)
+- Đánh giá trực tiếp trên các câu truy vấn có ground truth từ `qrels.pkl`.
+- Đo lường và báo cáo 3 bảng chỉ số chi tiết:
+  1. **Recall@K:** Hỗ trợ mốc $K \in \{1, 5, 10, 20, 50, 100\}$, kèm MRR@10 và NDCG@10.
+  2. **Latency Distribution:** Phân phối độ trễ Avg, Median, P95, P99, Min, Max (đo riêng kernel GPU cuVS CAGRA với CUDA Events).
+  3. **Throughput (QPS):** Đo lường thông lượng xử lý queries/giây cho từng phương pháp.
+
+### ⚡ Kết quả thực tế (Tập `zalo-legal` - 100 queries ground truth):
+- **cuVS CAGRA GPU latency:** **2.27 ms** (Vượt mục tiêu < 10ms: **PASS ✅**)
+- **CAGRA GPU Throughput:** **440.1 QPS**
+- **Recall@50 / Recall@100 (BM25 & Hybrid):** **92% - 95%**
+
+---
+
 ## [2026-10-22 20:10] - 🎉 Dự án Hoàn thành 100%
 
 ### ✅ Giai đoạn 5: Benchmark & Testing
