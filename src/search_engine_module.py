@@ -113,7 +113,7 @@ class HybridSearchEngine:
         # 5. Load SentenceTransformer model
         if self.vector_backend is not None:
             # Kiểm tra xem có cấu hình tên model không
-            model_name = "all-MiniLM-L6-v2"
+            model_name = "bkai-foundation-models/vietnamese-bi-encoder"
             model_name_file = self.artifacts_dir / "model_name.txt"
             if model_name_file.exists():
                 model_name = model_name_file.read_text(encoding="utf-8").strip()
@@ -205,9 +205,9 @@ class HybridSearchEngine:
             query_embedding_gpu = cp.asarray(
                 query_embedding.reshape(1, -1), dtype=cp.float32
             )
-            search_width = max(1, (top_k + 31) // 32)
+            search_width = max(4, (top_k + 31) // 32)
             search_params = cagra.SearchParams(
-                itopk_size=max(top_k, 64),
+                itopk_size=max(top_k * 2, 128),
                 search_width=search_width
             )
             distances, neighbors = cagra.search(

@@ -143,13 +143,17 @@ def build_indices(dataset_key: str, model_name: str = "all-MiniLM-L6-v2", batch_
     print(f"  ✓ Đã lưu embeddings: {emb_path} ({emb_path.stat().st_size / (1024*1024):.2f} MB)")
 
     # 4. Xây dựng Vector Index
+    if BACKEND == "cuVS":
+        pass
     if BACKEND == "cuvs":
         print("\nBước 4: Xây dựng CAGRA Index (cuVS GPU ⚡)")
         t0 = time.perf_counter()
         embeddings_gpu = cp.asarray(embeddings)
         index_params = cagra.IndexParams(
             metric="inner_product",
-            build_algo="nn_descent"
+            build_algo="nn_descent",
+            graph_degree=64,
+            intermediate_graph_degree=128
         )
         cagra_idx = cagra.build(index_params, embeddings_gpu)
         cagra_time = time.perf_counter() - t0
@@ -196,8 +200,8 @@ def main():
     parser.add_argument(
         "--model",
         type=str,
-        default="all-MiniLM-L6-v2",
-        help="Model SentenceTransformer tạo embedding (mặc định: all-MiniLM-L6-v2)"
+        default="bkai-foundation-models/vietnamese-bi-encoder",
+        help="Model SentenceTransformer tạo embedding (mặc định: bkai-foundation-models/vietnamese-bi-encoder)"
     )
     parser.add_argument(
         "--batch_size",
